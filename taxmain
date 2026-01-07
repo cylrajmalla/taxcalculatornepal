@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nepal Income Tax Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #dc143c 0%, #8b0000 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .results {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+
+        .results h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 18px;
+            color: #dc143c;
+            margin-top: 10px;
+            padding-top: 15px;
+            border-top: 2px solid #dc143c;
+        }
+
+        .result-label {
+            color: #666;
+        }
+
+        .result-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .tax-brackets {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .tax-brackets h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .bracket-item {
+            padding: 8px 0;
+            color: #856404;
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🇳🇵 Nepal Income Tax Calculator</h1>
+            <p>Calculate your income tax based on Nepal's tax laws (FY 2024/25)</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="maritalStatus">Marital Status</label>
+                    <select id="maritalStatus">
+                        <option value="single">Single Individual</option>
+                        <option value="married">Married Individual</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="annualIncome">Annual Income (NPR)</label>
+                    <input type="number" id="annualIncome" placeholder="Enter your annual income" min="0" step="1000">
+                </div>
+
+                <button class="calculate-btn" onclick="calculateTax()">Calculate Tax</button>
+            </div>
+
+            <div id="resultsSection" class="results hidden">
+                <h2>Tax Calculation Results</h2>
+                <div class="result-row">
+                    <span class="result-label">Annual Income:</span>
+                    <span class="result-value" id="displayIncome">NPR 0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Tax-Free Allowance:</span>
+                    <span class="result-value" id="displayAllowance">NPR 0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Taxable Income:</span>
+                    <span class="result-value" id="displayTaxable">NPR 0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Total Tax Payable:</span>
+                    <span class="result-value" id="displayTax">NPR 0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Income After Tax:</span>
+                    <span class="result-value" id="displayAfterTax">NPR 0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Effective Tax Rate:</span>
+                    <span class="result-value" id="displayRate">0%</span>
+                </div>
+            </div>
+
+            <div class="tax-brackets">
+                <h3>📊 Nepal Income Tax Brackets (FY 2024/25)</h3>
+                <div id="bracketInfo"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const taxBrackets = {
+            single: {
+                allowance: 500000,
+                brackets: [
+                    { limit: 200000, rate: 1 },
+                    { limit: 300000, rate: 10 },
+                    { limit: 500000, rate: 20 },
+                    { limit: 2000000, rate: 30 },
+                    { limit: Infinity, rate: 36 }
+                ]
+            },
+            married: {
+                allowance: 600000,
+                brackets: [
+                    { limit: 200000, rate: 1 },
+                    { limit: 300000, rate: 10 },
+                    { limit: 500000, rate: 20 },
+                    { limit: 2000000, rate: 30 },
+                    { limit: Infinity, rate: 36 }
+                ]
+            }
+        };
+
+        function formatCurrency(amount) {
+            return 'NPR ' + amount.toLocaleString('en-NP', { maximumFractionDigits: 2 });
+        }
+
+        function displayBrackets(status) {
+            const info = taxBrackets[status];
+            const bracketInfo = document.getElementById('bracketInfo');
+            
+            let html = `<div class="bracket-item"><strong>Tax-Free Allowance:</strong> ${formatCurrency(info.allowance)}</div>`;
+            html += `<div class="bracket-item"><strong>Tax Rates on Income Above Allowance:</strong></div>`;
+            
+            let cumulative = 0;
+            info.brackets.forEach((bracket, index) => {
+                const start = cumulative;
+                const end = bracket.limit === Infinity ? 'Above' : formatCurrency(cumulative + bracket.limit);
+                const range = bracket.limit === Infinity 
+                    ? `Above ${formatCurrency(start)}` 
+                    : `${formatCurrency(start)} - ${formatCurrency(cumulative + bracket.limit)}`;
+                
+                html += `<div class="bracket-item">• ${range}: ${bracket.rate}%</div>`;
+                
+                if (bracket.limit !== Infinity) {
+                    cumulative += bracket.limit;
+                }
+            });
+            
+            bracketInfo.innerHTML = html;
+        }
+
+        function calculateTax() {
+            const status = document.getElementById('maritalStatus').value;
+            const income = parseFloat(document.getElementById('annualIncome').value) || 0;
+
+            if (income <= 0) {
+                alert('Please enter a valid income amount');
+                return;
+            }
+
+            const info = taxBrackets[status];
+            const allowance = info.allowance;
+            const taxableIncome = Math.max(0, income - allowance);
+            
+            let tax = 0;
+            let remaining = taxableIncome;
+
+            for (const bracket of info.brackets) {
+                if (remaining <= 0) break;
+                
+                const taxableAmount = Math.min(remaining, bracket.limit);
+                tax += taxableAmount * (bracket.rate / 100);
+                remaining -= taxableAmount;
+            }
+
+            const afterTax = income - tax;
+            const effectiveRate = income > 0 ? (tax / income * 100) : 0;
+
+            document.getElementById('displayIncome').textContent = formatCurrency(income);
+            document.getElementById('displayAllowance').textContent = formatCurrency(allowance);
+            document.getElementById('displayTaxable').textContent = formatCurrency(taxableIncome);
+            document.getElementById('displayTax').textContent = formatCurrency(tax);
+            document.getElementById('displayAfterTax').textContent = formatCurrency(afterTax);
+            document.getElementById('displayRate').textContent = effectiveRate.toFixed(2) + '%';
+
+            document.getElementById('resultsSection').classList.remove('hidden');
+        }
+
+        document.getElementById('maritalStatus').addEventListener('change', function() {
+            displayBrackets(this.value);
+        });
+
+        displayBrackets('single');
+    </script>
+</body>
+</html>
